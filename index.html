@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>今日热点 · Daily Brief</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@500;700&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f4f1eb;
+      --surface: #fffcf7;
+      --ink: #161512;
+      --muted: #5c5852;
+      --accent: #b8431f;
+      --accent-soft: rgba(184, 67, 31, 0.12);
+      --line: #e3ddd3;
+      --shadow: 0 12px 40px rgba(22, 21, 18, 0.08);
+      --radius: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "DM Sans", "Noto Serif SC", system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.55;
+    }
+
+    .grain {
+      pointer-events: none;
+      position: fixed;
+      inset: 0;
+      opacity: 0.04;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+      z-index: 0;
+    }
+
+    .wrap {
+      position: relative;
+      z-index: 1;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 2.5rem 1.5rem 4rem;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 1.25rem;
+      margin-bottom: 2.5rem;
+      padding-bottom: 1.75rem;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .brand {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-family: "Noto Serif SC", serif;
+      font-weight: 700;
+      font-size: clamp(1.85rem, 4vw, 2.35rem);
+      letter-spacing: -0.02em;
+    }
+
+    .brand p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .meta {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 0.5rem;
+      text-align: right;
+    }
+
+    .date-line {
+      font-variant-numeric: tabular-nums;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    .refresh {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.55rem 1rem;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      font: inherit;
+      font-size: 0.85rem;
+      font-weight: 500;
+      color: var(--ink);
+      cursor: pointer;
+      transition: background 0.2s, border-color 0.2s, transform 0.15s;
+    }
+
+    .refresh:hover:not(:disabled) {
+      background: var(--accent-soft);
+      border-color: rgba(184, 67, 31, 0.35);
+    }
+
+    .refresh:active:not(:disabled) {
+      transform: scale(0.98);
+    }
+
+    .refresh:disabled {
+      opacity: 0.55;
+      cursor: wait;
+    }
+
+    .refresh svg {
+      width: 1rem;
+      height: 1rem;
+    }
+
+    .refresh.spinning svg {
+      animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .sections {
+      display: flex;
+      flex-direction: column;
+      gap: 2.75rem;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-bottom: 1rem;
+    }
+
+    .section-head h2 {
+      margin: 0;
+      font-family: "Noto Serif SC", serif;
+      font-size: 1.25rem;
+      font-weight: 700;
+    }
+
+    .section-head span {
+      font-size: 0.8rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 1.1rem;
+    }
+
+    article.card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 1.15rem 1.2rem 1.25rem;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    article.card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 18px 48px rgba(22, 21, 18, 0.12);
+    }
+
+    .card .tag {
+      font-size: 0.72rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent);
+    }
+
+    .card h3 {
+      margin: 0;
+      font-family: "Noto Serif SC", serif;
+      font-size: 1.05rem;
+      font-weight: 700;
+      line-height: 1.35;
+    }
+
+    .card h3 a {
+      color: inherit;
+      text-decoration: none;
+      background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat;
+      transition: background-size 0.25s ease;
+    }
+
+    .card h3 a:hover {
+      background-size: 100% 1px;
+    }
+
+    .card .excerpt {
+      margin: 0;
+      font-size: 0.88rem;
+      color: var(--muted);
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .card footer {
+      margin-top: auto;
+      padding-top: 0.35rem;
+      font-size: 0.78rem;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .status {
+      text-align: center;
+      padding: 3rem 1rem;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .status.error {
+      color: #8b2e2e;
+    }
+
+    footer.site {
+      margin-top: 3rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid var(--line);
+      font-size: 0.8rem;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #141210;
+        --surface: #1c1a17;
+        --ink: #f2ede6;
+        --muted: #9a948b;
+        --accent: #e07a52;
+        --accent-soft: rgba(224, 122, 82, 0.15);
+        --line: #2e2b27;
+        --shadow: 0 12px 40px rgba(0, 0, 0, 0.35);
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="grain" aria-hidden="true"></div>
+  <div class="wrap">
+    <header>
+      <div class="brand">
+        <h1>今日热点</h1>
+        <p>聚合国际与国内资讯简报，一键刷新当日要闻</p>
+      </div>
+      <div class="meta">
+        <div class="date-line" id="today"></div>
+        <button type="button" class="refresh" id="refresh" aria-label="刷新新闻">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M21 12a9 9 0 1 1-2.64-6.36" />
+            <path d="M21 3v6h-6" />
+          </svg>
+          刷新
+        </button>
+      </div>
+    </header>
+
+    <div id="app">
+      <div class="status" id="loading">正在加载今日热点…</div>
+    </div>
+
+    <footer class="site">
+      内容来自公开 RSS 与 Hacker News，仅供个人浏览；若接口受限，将显示示例数据。
+    </footer>
+  </div>
+
+  <script>
+    const RSS2JSON = (url) =>
+      `https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(url)}`;
+
+    const FEEDS = [
+      {
+        tag: "国际",
+        url: RSS2JSON("https://feeds.bbci.co.uk/news/world/rss.xml"),
+      },
+      {
+        tag: "科技",
+        url: RSS2JSON("https://feeds.macrumors.com/MacRumors-All"),
+      },
+      {
+        tag: "中文",
+        url: RSS2JSON("https://news.google.com/rss?hl=zh-CN&gl=CN&ceid=CN:zh-Hans"),
+      },
+    ];
+
+    const MOCK = [
+      { tag: "示例", title: "连接新闻源时出现网络限制", excerpt: "请用本地服务器打开本页（如 VS Code Live Server），或稍后再试。以下为占位条目。", link: "#", time: "—", source: "本地" },
+      { tag: "示例", title: "可编辑 index.html 中的 FEEDS 数组", excerpt: "将 rss_url 换成你喜欢的 RSS 地址，会通过 rss2json 转为 JSON。", link: "#", time: "—", source: "说明" },
+      { tag: "示例", title: "Hacker News 热榜无需 API Key", excerpt: "页面会自动拉取 HN 今日热门技术讨论。", link: "https://news.ycombinator.com", time: "—", source: "HN" },
+    ];
+
+    function formatTime(iso) {
+      if (!iso) return "—";
+      try {
+        const d = new Date(iso);
+        return d.toLocaleString("zh-CN", {
+          month: "short",
+          day: "numeric",
+          hour: "2-digit",
+          minute: "2-digit",
+        });
+      } catch {
+        return "—";
+      }
+    }
+
+    function stripHtml(s) {
+      const t = document.createElement("div");
+      t.innerHTML = s || "";
+      return (t.textContent || "").trim();
+    }
+
+    function safeHref(url) {
+      if (!url || typeof url !== "string") return "#";
+      const u = url.trim();
+      if (/^https?:\/\//i.test(u)) return u;
+      return "#";
+    }
+
+    async function fetchJson(url) {
+      const r = await fetch(url);
+      if (!r.ok) throw new Error(String(r.status));
+      return r.json();
+    }
+
+    async function loadRssSection(feed, limit = 6) {
+      const data = await fetchJson(feed.url);
+      if (data.status !== "ok" || !Array.isArray(data.items)) {
+        throw new Error(data.message || "RSS 解析失败");
+      }
+      return data.items.slice(0, limit).map((item) => ({
+        tag: feed.tag,
+        title: stripHtml(item.title) || "无标题",
+        excerpt: stripHtml(item.description || item.content || "").slice(0, 220),
+        link: safeHref(item.link),
+        time: formatTime(item.pubDate),
+        source: data.feed?.title || feed.tag,
+      }));
+    }
+
+    async function loadHackerNews(limit = 8) {
+      const ids = await fetchJson("https://hacker-news.firebaseio.com/v0/topstories.json");
+      const slice = ids.slice(0, limit);
+      const stories = await Promise.all(
+        slice.map((id) =>
+          fetchJson(`https://hacker-news.firebaseio.com/v0/item/${id}.json`)
+        )
+      );
+      return stories
+        .filter(Boolean)
+        .map((s) => ({
+          tag: "HN",
+          title: s.title || "无标题",
+          excerpt: s.url ? s.url.replace(/^https?:\/\//, "") : `讨论 · ${s.descendants || 0} 条回复`,
+          link: (() => {
+            if (s.url) {
+              const u = safeHref(s.url);
+              if (u !== "#") return u;
+            }
+            return `https://news.ycombinator.com/item?id=${s.id}`;
+          })(),
+          time: formatTime(s.time ? new Date(s.time * 1000).toISOString() : null),
+          source: "Hacker News",
+        }));
+    }
+
+    function cardHtml(item) {
+      const safeTitle = item.title.replace(/</g, "&lt;");
+      const href = safeHref(item.link);
+      return `
+        <article class="card">
+          <span class="tag">${item.tag}</span>
+          <h3><a href="${href.replace(/"/g, "&quot;")}" target="_blank" rel="noopener noreferrer">${safeTitle}</a></h3>
+          ${item.excerpt ? `<p class="excerpt">${item.excerpt.replace(/</g, "&lt;")}</p>` : ""}
+          <footer>
+            <span>${item.source}</span>
+            <span>${item.time}</span>
+          </footer>
+        </article>
+      `;
+    }
+
+    function renderSection(title, subtitle, items) {
+      if (!items.length) return "";
+      return `
+        <section>
+          <div class="section-head">
+            <h2>${title}</h2>
+            <span>${subtitle}</span>
+          </div>
+          <div class="grid">
+            ${items.map(cardHtml).join("")}
+          </div>
+        </section>
+      `;
+    }
+
+    async function loadAll() {
+      const app = document.getElementById("app");
+      const btn = document.getElementById("refresh");
+      btn.disabled = true;
+      btn.classList.add("spinning");
+      app.innerHTML = '<div class="status" id="loading">正在加载今日热点…</div>';
+
+      let rssBlocks = [];
+      let hn = [];
+      const errors = [];
+
+      await Promise.all(
+        FEEDS.map(async (feed) => {
+          try {
+            const items = await loadRssSection(feed, 6);
+            rssBlocks.push({ feed, items });
+          } catch (e) {
+            errors.push(`${feed.tag}: ${e.message || e}`);
+          }
+        })
+      );
+
+      try {
+        hn = await loadHackerNews(8);
+      } catch (e) {
+        errors.push(`HN: ${e.message || e}`);
+      }
+
+      btn.disabled = false;
+      btn.classList.remove("spinning");
+
+      const sectionsHtml = [
+        ...rssBlocks.map(({ feed, items }) =>
+          renderSection(`${feed.tag} · 要闻`, "RSS", items)
+        ),
+        renderSection("科技热榜", "Hacker News", hn),
+      ].join("");
+
+      if (!sectionsHtml) {
+        app.innerHTML =
+          `<div class="status error">暂时无法获取在线新闻（${errors.join("；")}）。</div>` +
+          renderSection("离线示例", "演示布局", MOCK);
+        return;
+      }
+
+      app.innerHTML = sectionsHtml;
+      if (errors.length) {
+        app.insertAdjacentHTML(
+          "beforeend",
+          `<p class="status" style="margin-top:1rem;font-size:0.85rem">部分源未加载：${errors.join("；")}</p>`
+        );
+      }
+    }
+
+    document.getElementById("today").textContent = new Date().toLocaleDateString("zh-CN", {
+      weekday: "long",
+      year: "numeric",
+      month: "long",
+      day: "numeric",
+    });
+
+    document.getElementById("refresh").addEventListener("click", loadAll);
+    loadAll();
+  </script>
+</body>
+</html>
